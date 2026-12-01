@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
 from .routers import auth, tickets, users
+from fastapi.middleware.cors import CORSMiddleware
 
 from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
@@ -45,6 +46,12 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="HelpDesk API", lifespan=lifespan)
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in settings.cors_origins.split(",")],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/api/health")
 def health():
